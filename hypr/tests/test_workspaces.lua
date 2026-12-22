@@ -35,3 +35,13 @@ assert_util.equal(rules[4].args, {
     match = { class = "(pinentry-)(.*)" },
     stay_focused = true,
 }, "pinentry-stay-focused rule mismatch")
+
+local layer_rules = mock_hl.find("hl.layer_rule")
+assert_util.equal(#layer_rules, 1, "expected 1 hl.layer_rule call")
+
+assert_util.equal(layer_rules[1].args, {
+    name = "blur-quickshell-shell",
+    match = { namespace = "^quickshell-jose:shell$" },
+    blur = true,
+    ignore_alpha = 0.5,
+}, "blur-quickshell-shell rule mismatch")

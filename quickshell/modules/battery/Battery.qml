@@ -26,7 +26,7 @@ StyledRect {
     implicitWidth: 320
     implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.m3popout
     radius: Appearance.rounding.extraLarge
 
     // The sysfs figures are only polled while this is up

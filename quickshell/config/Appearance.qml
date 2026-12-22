@@ -140,9 +140,16 @@ Singleton {
         readonly property int innerWidth: 40
     }
 
+    // Alphas for the glass look; whether it is on is Colours.glass
     component Transparency: QtObject {
-        readonly property bool enabled: false
-        readonly property real base: 0.85
+        // The frame and bar. At 0.65 icons on the bare frame fell under 3:1
+        // contrast over dark wallpapers.
+        readonly property real base: 0.75
+        // Containers, which sit on an already translucent surface
         readonly property real layers: 0.4
+        // Popouts, which sit on whatever window is under them
+        readonly property real popout: 0.9
+        // The white line along the frame's inner edge
+        readonly property real edge: 0.6
     }
 }

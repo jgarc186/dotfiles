@@ -2,14 +2,16 @@
 // The shell's colour API.
 //
 // Wraps the matugen-generated Scheme.qml and adds the bits the generated file
-// can't know about: whether we're on a light or dark scheme, and the M3 surface
-// "layer" helper used to tint containers when transparency is enabled.
+// can't know about: whether we're on a light or dark scheme, whether the glass
+// look is on, and the M3 surface "layer" helper used to tint containers when it
+// is.
 //
 pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 
 Singleton {
@@ -37,6 +39,76 @@ Singleton {
     // would otherwise flip Firefox and every GTK3 app to match a preview that
     // was never committed. The failure is invisible from inside the shell.
     readonly property bool currentLight: modeOf(current)
+
+    // Whether scripts/theme-mode's flag file asks for glass. Lives here rather
+    // than in Appearance, which this file already imports: tokens depending on
+    // a service would be circular. Theme also sets it, to move ahead of the
+    // script.
+    property bool glassWanted: false
+
+    // Glass is a look *over* light mode, never a third palette, so a dark scheme
+    // ignores the flag. currentLight for the same reason Theme reads it: a
+    // wallpaper preview must not change what the shell is.
+    readonly property bool glass: glassWanted && currentLight
+
+    // The bright line along the frame's inner edge
+    readonly property color glassEdge: glass ? Qt.rgba(1, 1, 1, Appearance.transparency.edge) : "transparent"
+
+    readonly property string stateDir: `${Quickshell.env("XDG_STATE_HOME") || `${Quickshell.env("HOME")}/.local/state`}/theme-mode`
+
+    // Anything but the two words is a write caught half way: the script writes
+    // in place, so the file is briefly empty, and taking that for "off" would
+    // blink the glass out. A missing file is onLoadFailed's job.
+    function readGlass(): void {
+        const value = glassFile.text().trim();
+        if (value === "on" || value === "off")
+            glassWanted = value === "on";
+    }
+
+    // Puts the flag back to what the file says, after a script run that may not
+    // have done what was assumed of it. Waits for the read, and reads whether or
+    // not the content changed: an optimistic value over an unchanged file is
+    // exactly the case to correct.
+    function reloadGlass(): void {
+        glassFile.reload();
+        glassFile.waitForJob();
+        readGlass();
+    }
+
+    // Every matugen run reloads the config, so this has to be right on the first
+    // frame or each theme change flashes opaque: hence the blocking read.
+    Component.onCompleted: readGlass()
+
+    FileView {
+        id: glassFile
+
+        path: `${root.stateDir}/glass`
+        blockLoading: true
+        // Not having been switched on yet is the normal state, not an error
+        printErrors: false
+        // Switched on once the directory is known to exist, below
+        watchChanges: false
+
+        onFileChanged: reload()
+        onLoaded: root.readGlass()
+        onLoadFailed: root.glassWanted = false
+    }
+
+    // FileView watches the file and its directory, so it sees the file being
+    // created - but not if the directory is missing too, as it is until the
+    // script first stores something. So make it, then start watching, and read
+    // again for anything written in between.
+    Process {
+        running: true
+        command: ["mkdir", "-p", root.stateDir]
+        onRunningChanged: {
+            if (running)
+                return;
+
+            glassFile.watchChanges = true;
+            glassFile.reload();
+        }
+    }
 
     // The template records the mode it generated in. Fall back to inferring it
     // from the surface for a scheme written before it did - every scheme has a
@@ -95,7 +167,7 @@ Singleton {
     }
 
     function layer(c: color, depth: int): color {
-        if (!Appearance.transparency.enabled)
+        if (!glass)
             return c;
         return depth === 0 ? Qt.alpha(c, Appearance.transparency.base) : alterColour(c, Appearance.transparency.layers, depth);
     }
@@ -125,5 +197,8 @@ Singleton {
         readonly property color m3surfaceContainer: root.layer(root.palette.m3surfaceContainer, 1)
         readonly property color m3surfaceContainerHigh: root.layer(root.palette.m3surfaceContainerHigh, 2)
         readonly property color m3surfaceContainerHighest: root.layer(root.palette.m3surfaceContainerHighest, 3)
+        // The popouts sit directly over other windows, where a layer's alpha
+        // would leave them unreadable
+        readonly property color m3popout: root.glass ? Qt.alpha(root.palette.m3surfaceContainer, Appearance.transparency.popout) : root.palette.m3surfaceContainer
     }
 }

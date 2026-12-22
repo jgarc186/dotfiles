@@ -7,6 +7,8 @@
 // window floating over the corner: the frame itself bulges out to hold the
 // cards. Caelestia gets that melt from an SDF plugin; for a single drawer
 // hanging off two straight edges, one path drawn round it does the same job.
+// That background is DrawerBackground.qml, drawn with the frame rather than
+// here; this is the cards, and the geometry it follows.
 //
 // Cards move sideways, in and out of the right border. A new one's place in the
 // column opens (pushing any below it down) while the card slides in from the
@@ -18,7 +20,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import qs.components
 import qs.config
@@ -28,7 +29,8 @@ Item {
     id: root
 
     // How far the frame reaches past the drawer's top and right edges, so the
-    // background can overlap it rather than butt up against it
+    // background can overlap it rather than butt up against it. Read by
+    // DrawerBackground, along with `rounding` and `drawerWidth`.
     required property real borderTop
     required property real borderRight
 
@@ -61,101 +63,6 @@ Item {
     Behavior on bottomPad {
         Anim {
             type: Anim.Emphasized
-        }
-    }
-
-    Shape {
-        id: background
-
-        // Reaches up over the top border, right over the right one and left by
-        // one fillet. Sized from root rather than from itself: a Shape reading
-        // its own size in its path is a binding loop. The radius also shrinks
-        // with the drawer's width, or a drawer narrower than two fillets would
-        // draw its bottom corners crossed over.
-        readonly property real r: Math.min(root.rounding, root.height / 2, root.drawerWidth / 2)
-        readonly property real edgeLeft: root.rounding + root.width - root.drawerWidth
-        readonly property real edgeRight: root.rounding + root.width
-        readonly property real edgeTop: root.borderTop
-        readonly property real edgeBottom: root.borderTop + root.height
-
-        x: -root.rounding
-        y: -root.borderTop
-        width: root.width + root.rounding + root.borderRight
-        height: root.height + root.borderTop + root.rounding
-
-        visible: root.height > 0 && root.drawerWidth > 0
-        preferredRendererType: Shape.CurveRenderer
-        antialiasing: true
-
-        ShapePath {
-            fillColor: Colours.tPalette.m3surface
-            strokeWidth: 0
-            strokeColor: "transparent"
-
-            // Starts inside the top border, one fillet left of the drawer
-            startX: background.edgeLeft - background.r
-            startY: 0
-
-            PathLine {
-                x: background.edgeLeft - background.r
-                y: background.edgeTop
-            }
-
-            // Concave: the top border curving down into the drawer's left edge
-            PathArc {
-                x: background.edgeLeft
-                y: background.edgeTop + background.r
-                radiusX: background.r
-                radiusY: background.r
-            }
-
-            PathLine {
-                x: background.edgeLeft
-                y: background.edgeBottom - background.r
-            }
-
-            // Convex: the drawer's one free corner
-            PathArc {
-                x: background.edgeLeft + background.r
-                y: background.edgeBottom
-                radiusX: background.r
-                radiusY: background.r
-                direction: PathArc.Counterclockwise
-            }
-
-            PathLine {
-                x: background.edgeRight - background.r
-                y: background.edgeBottom
-            }
-
-            // Concave: the drawer's bottom edge curving down into the right border
-            PathArc {
-                x: background.edgeRight
-                y: background.edgeBottom + background.r
-                radiusX: background.r
-                radiusY: background.r
-            }
-
-            // Back up through the right border and along the top one, which
-            // the frame already paints
-            PathLine {
-                x: background.width
-                y: background.edgeBottom + background.r
-            }
-
-            PathLine {
-                x: background.width
-                y: 0
-            }
-
-            PathLine {
-                x: background.edgeLeft - background.r
-                y: 0
-            }
-
-            Behavior on fillColor {
-                CAnim {}
-            }
         }
     }
 

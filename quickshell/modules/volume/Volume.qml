@@ -22,7 +22,7 @@ StyledRect {
     implicitWidth: 300
     implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.m3popout
     radius: Appearance.rounding.extraLarge
 
     ColumnLayout {

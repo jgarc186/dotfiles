@@ -471,6 +471,11 @@ synthesises that module at runtime, so the harness mirrors the tree into a temp
 dir and generates the `qmldir` files Quickshell would have generated (marking
 every `pragma Singleton` file as a singleton).
 
+It also lints against a corrected copy of Quickshell's own type information.
+qmllint 6.12.1 can't import a module that only re-exports submodules
+(`Quickshell.Hyprland`) and lets an empty opaque stub hide the real type
+(`UntypedObjectModel`), which reads as errors in our files; 6.12.0 did neither.
+
 - Run: `quickshell/tests/run_tests.sh`
 - Requires `qmllint` (ships with `qt6-declarative`, at
   `/usr/lib/qt6/bin/qmllint`; override with `QMLLINT=`).
@@ -587,6 +592,8 @@ exactly like the panel closing itself at random while still hovered.
 
 ### Light/Dark Mode
 
+The bar also has a third look, glass, on top of light: see Glass Mode below.
+
 `scripts/theme-mode [light|dark|toggle|status]` (symlinked to
 `~/.local/bin/theme-mode` by `./install` — the bar calls it by that absolute
 path, so a tree that hasn't been re-installed since the script was added has a
@@ -682,6 +689,34 @@ on screen to move. Two things fight that, both found by running it: rewriting
 status `Process` also runs at construction, so its answer — taken before the
 script reaches its gsettings writes — lands on top of the optimistic value
 unless it is guarded by `busy`.
+
+### Glass Mode
+
+The bar button cycles dark → light → glass. **Glass is a flag over light mode,
+not a third palette**: everything outside the shell only knows light and dark,
+so `theme-mode status` still prints just those, and light ↔ glass needs no
+matugen run. Terminals, rofi and the rest look the same as in light.
+
+- `theme-mode glass on|off|status` owns the flag, stored in
+  `${XDG_STATE_HOME:-~/.local/state}/theme-mode/glass`. `glass on` from dark
+  switches to light first. `apply_mode dark` clears it, so leaving dark lands on
+  plain light; setting *light* leaves it alone, or re-rendering the templates
+  with `theme-mode "$(theme-mode status)"` would drop it.
+- `Colours.glass` is that flag **and** `currentLight`. It is read with a
+  blocking `FileView`, since every matugen run reloads the config and a late
+  read would flash the frame opaque.
+- The alphas are in `Appearance.transparency`. `base` (the frame) is 0.75
+  because at 0.65 icons sitting directly on it fell under 3:1 contrast over dark
+  wallpapers. A popout's root uses `tPalette.m3popout` (0.9), not
+  `m3surfaceContainer`: that is 0.4 in glass, meant for containers on an already
+  translucent surface, and unreadable directly over a window.
+- **The frame and the notification drawer's background are one flattened item**
+  in `ShellWindow`. They overlap on purpose, so both paint opaque and the layer
+  is faded as a whole; giving either its own alpha brings back a darker seam.
+- The blur is Hyprland's, from the `blur-quickshell-shell` layer rule in
+  `hypr/modules/workspaces.lua`. The shell's layer spans the screen, so
+  `ignore_alpha` is what keeps the blur off the desktop in the middle; it has to
+  stay below `base`.
 
 ### Tmux Plugins
 

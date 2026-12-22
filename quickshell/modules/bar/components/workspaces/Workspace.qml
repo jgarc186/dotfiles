@@ -66,7 +66,7 @@ Item {
         MaterialShape {
             implicitSize: root.size
 
-            color: root.focused ? Colours.palette.m3onPrimary : root.isOccupied ? Colours.palette.m3onSurface : Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: root.focused ? Colours.palette.m3onPrimary : root.isOccupied ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
             scale: root.focused ? 2 / 3 : root.isOccupied ? 1 / 3 : 1 / 4
 
             Behavior on scale {
@@ -88,7 +88,7 @@ Item {
                     return Colours.palette.m3onPrimary;
                 if (overrideColour)
                     return Colours.role(overrideColour);
-                return root.isOccupied ? Colours.palette.m3onSurface : Colours.layer(Colours.palette.m3outlineVariant, 2);
+                return root.isOccupied ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant;
             }
             // The focused glyph fills in; the rest stay outlined
             fill: root.focused ? 1 : 0
@@ -102,7 +102,7 @@ Item {
         StyledText {
             animate: true
             text: root.ws
-            color: root.focused ? Colours.palette.m3onPrimary : root.isOccupied ? Colours.palette.m3onSurface : Colours.layer(Colours.palette.m3outlineVariant, 2)
+            color: root.focused ? Colours.palette.m3onPrimary : root.isOccupied ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
             font.family: Appearance.font.family.workspaces
             font.pointSize: Appearance.font.size.smaller
         }

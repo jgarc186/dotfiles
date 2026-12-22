@@ -19,6 +19,10 @@
 #                                       in the mode the desktop is already in
 #        theme-mode apply <light|dark>  layers 2 and 3 only, no matugen run
 #        theme-mode index               print the stored source-colour index
+#        theme-mode glass <on|off|status>
+#                                       translucent bar on top of light mode;
+#                                       'on' switches to light if needed, and
+#                                       any switch to dark turns it off
 #
 # Use `theme-mode wallpaper` rather than `matugen image` directly: matugen's
 # --mode defaults to dark, so a bare run drags the palette to dark and leaves
@@ -33,6 +37,7 @@ IFACE="org.gnome.desktop.interface"
 COLORS="${HOME}/.config/hypr/colors.conf"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme-mode"
 INDEX_FILE="$STATE_DIR/source-index"
+GLASS_FILE="$STATE_DIR/glass"
 
 # When an image yields several candidate source colours, matugen asks which to
 # use - and aborts outright ("IO error: not a terminal") rather than guessing if
@@ -65,6 +70,16 @@ store_index() {
 }
 
 SOURCE_INDEX="${MATUGEN_SOURCE_INDEX:-$(stored_index)}"
+
+stored_glass() {
+    [[ "$(cat "$GLASS_FILE" 2>/dev/null)" == on ]] && echo on || echo off
+}
+
+# Written in place, never renamed over: Quickshell watches the inode
+store_glass() {
+    mkdir -p "$STATE_DIR"
+    echo "$1" >"$GLASS_FILE"
+}
 
 die() {
     echo "theme-mode: $*" >&2
@@ -120,7 +135,10 @@ gtk_theme_for() {
     current="$(gsettings get "$IFACE" gtk-theme | tr -d \')"
     # Case-insensitively, since the suffix is capitalised on some themes and
     # not on others
-    base="$(shopt -s nocasematch; [[ $current =~ ^(.*)-(light|dark)$ ]] && echo "${BASH_REMATCH[1]}" || echo "$current")"
+    base="$(
+        shopt -s nocasematch
+        [[ $current =~ ^(.*)-(light|dark)$ ]] && echo "${BASH_REMATCH[1]}" || echo "$current"
+    )"
 
     if [[ $mode == light ]]; then
         installed_theme "${base}-Light" "${base}-light" "$base" || echo "$current"
@@ -139,6 +157,11 @@ retheme() {
 apply_mode() {
     gsettings set "$IFACE" color-scheme "prefer-$1"
     gsettings set "$IFACE" gtk-theme "$(gtk_theme_for "$1")"
+    # Glass only exists on top of light, and shouldn't come back on its own at
+    # the next switch to light
+    if [[ $1 == dark ]]; then
+        store_glass off
+    fi
 }
 
 mode="${1:-toggle}"
@@ -150,6 +173,28 @@ status)
     ;;
 index)
     echo "$SOURCE_INDEX"
+    exit 0
+    ;;
+glass)
+    case "${2:-}" in
+    status) stored_glass ;;
+    on)
+        # Already light means there is nothing to re-theme, so it is instant.
+        # Otherwise the flag waits for the switch: set -e keeps a failed one
+        # from leaving glass on over a dark desktop.
+        if [[ "$(current_mode)" != light ]]; then
+            retheme "$(current_wallpaper)" light
+            apply_mode light
+        fi
+        store_glass on
+        echo on
+        ;;
+    off)
+        store_glass off
+        echo off
+        ;;
+    *) die "glass needs 'on', 'off' or 'status'" ;;
+    esac
     exit 0
     ;;
 apply)
@@ -183,7 +228,7 @@ toggle)
     ;;
 light | dark) ;;
 *)
-    die "unknown mode '$mode' (expected light, dark, toggle, status, index, wallpaper or apply)"
+    die "unknown mode '$mode' (expected light, dark, toggle, status, index, wallpaper, apply or glass)"
     ;;
 esac
 

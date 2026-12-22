@@ -111,13 +111,30 @@ StyledWindow {
         }
     }
 
-    Border {
+    // The frame and the notification drawer's background, as one sheet. Both
+    // paint opaque; in glass the layer flattens them first and then fades the
+    // result, so where they overlap is no darker than the rest.
+    Item {
         anchors.fill: parent
 
-        borderLeft: bar.implicitWidth
-        borderTop: root.fullscreen ? 0 : Config.border.thickness
-        borderRight: root.fullscreen ? 0 : Config.border.thickness
-        borderBottom: root.fullscreen ? 0 : Config.border.thickness
+        layer.enabled: Colours.glass
+        opacity: Colours.glass ? Appearance.transparency.base : 1
+
+        Border {
+            anchors.fill: parent
+
+            borderLeft: bar.implicitWidth
+            borderTop: root.fullscreen ? 0 : Config.border.thickness
+            borderRight: root.fullscreen ? 0 : Config.border.thickness
+            borderBottom: root.fullscreen ? 0 : Config.border.thickness
+            // Under a fullscreen window the line would trace the screen's edge
+            edgeColor: root.fullscreen ? "transparent" : Colours.glassEdge
+        }
+
+        // Over the frame, which covers the edge line across the drawer's mouth
+        DrawerBackground {
+            popups: notifPopups
+        }
     }
 
     BarWrapper {
@@ -132,8 +149,8 @@ StyledWindow {
         fullscreen: root.fullscreen
     }
 
-    // Notification popups, hanging off the frame's top-right corner. Declared
-    // after the Border so the drawer paints over the corner it grows out of.
+    // Notification popups, hanging off the frame's top-right corner. The cards
+    // only: their background is part of the sheet above.
     Popups {
         id: notifPopups
 

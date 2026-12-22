@@ -26,7 +26,7 @@ StyledRect {
     implicitWidth: Math.max(itemWidth, view.implicitWidth) + (arrowSize + Appearance.spacing.small) * 2 + Appearance.padding.large * 2
     implicitHeight: header.height + view.implicitHeight + Appearance.spacing.small + Appearance.padding.large * 2
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.m3popout
     radius: Appearance.rounding.extraLarge
 
     // Wheel is handled twice on purpose. A WheelHandler on the view is the

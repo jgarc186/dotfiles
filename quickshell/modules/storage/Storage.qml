@@ -24,7 +24,7 @@ StyledRect {
     implicitWidth: 340
     implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.m3popout
     radius: Appearance.rounding.extraLarge
 
     // df at the fast rate while this is up, and a fresh breakdown if the last

@@ -6,6 +6,9 @@
 // result for the static case: a screen-filling fill with a rounded rectangular
 // hole punched out of it.
 //
+// It paints opaque: in glass, ShellWindow fades it as one sheet with the
+// notification drawer.
+//
 import QtQuick
 import QtQuick.Shapes
 import qs.components
@@ -21,7 +24,9 @@ Shape {
     property real borderTop: Config.border.thickness
     property real borderBottom: Config.border.thickness
     property real rounding: Config.border.rounding
-    property color color: Colours.tPalette.m3surface
+    property color color: Colours.palette.m3surface
+    // A 1px line just inside the hole's edge; transparent for none
+    property color edgeColor: "transparent"
 
     preferredRendererType: Shape.CurveRenderer
     antialiasing: true
@@ -50,6 +55,23 @@ Shape {
 
         Behavior on fillColor {
             CAnim {}
+        }
+    }
+
+    // Stroked half a pixel outside the hole, so the whole width of the line is
+    // on the frame, where the drawer can paint over it at its mouth
+    ShapePath {
+        fillColor: "transparent"
+        strokeColor: root.edgeColor
+        // Negative turns the stroke off altogether
+        strokeWidth: root.edgeColor.a > 0 ? 1 : -1
+
+        PathRectangle {
+            x: root.borderLeft - 0.5
+            y: root.borderTop - 0.5
+            width: Math.max(0, root.width - root.borderLeft - root.borderRight) + 1
+            height: Math.max(0, root.height - root.borderTop - root.borderBottom) + 1
+            radius: root.rounding + 0.5
         }
     }
 

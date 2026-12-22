@@ -21,7 +21,7 @@ StyledRect {
     implicitWidth: 320
     implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.m3popout
     radius: Appearance.rounding.extraLarge
 
     // A list that's minutes stale is worse than useless, so kick off a scan

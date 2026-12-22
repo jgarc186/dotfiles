@@ -1,5 +1,5 @@
 //
-// Light/dark mode for the whole desktop.
+// Light/dark mode for the whole desktop, and the glass look over light.
 //
 // The switching itself lives in scripts/theme-mode, because it spans three
 // unrelated layers (matugen, the portal's colour-scheme key, and the GTK3 theme
@@ -37,8 +37,33 @@ Singleton {
     // started over the first interleaves their writes
     property bool busy: false
 
-    function toggle(): void {
-        setMode(light ? "dark" : "light");
+    // Light with the glass flag up. Follows `light` rather than Colours.glass,
+    // so that leaving glass moves the icon at once, like the other switches.
+    readonly property bool glass: light && Colours.glassWanted
+
+    // dark -> light -> glass -> dark
+    function cycle(): void {
+        // A glass run is over in a moment and isn't worth dimming the button
+        // for, but `dark` started on top of it could write the flag off before
+        // `on` lands, and leave it set
+        if (busy || glassProc.running)
+            return;
+
+        if (!light)
+            setMode("light");
+        else if (!glass)
+            setGlass(true);
+        else
+            // Glass stays up until the script turns it off: dropping it here
+            // would flash opaque light on the way to dark
+            setMode("dark");
+    }
+
+    // No matugen run, so this leaves `busy` alone
+    function setGlass(on: bool): void {
+        Colours.glassWanted = on;
+        glassProc.command = [root.script, "glass", on ? "on" : "off"];
+        glassProc.running = true;
     }
 
     function setMode(mode: string): void {
@@ -127,6 +152,12 @@ Singleton {
                 // on disagrees with the key, something re-themed us behind the
                 // portal's back.
                 root.syncToPalette();
+
+                // A reload can cut a switch to dark short of turning glass off,
+                // which would bring it back with the next switch to light. An
+                // `apply` in flight does this itself.
+                if (!root.light && !Colours.currentLight && Colours.glassWanted && !applyProc.running)
+                    root.setGlass(false);
             }
         }
     }
@@ -141,12 +172,24 @@ Singleton {
         onExited: {
             root.busy = false;
             readProc.running = true;
+            Colours.reloadGlass();
         }
     }
     // qmllint enable signal-handler-parameters
 
     Process {
         id: applyProc
+    }
+
+    // Whether the run worked or not, the file has the answer. `running` rather
+    // than `exited`, which a script that never started wouldn't send.
+    Process {
+        id: glassProc
+
+        onRunningChanged: {
+            if (!running)
+                Colours.reloadGlass();
+        }
     }
 
     // Catches the key being changed by anything other than us
