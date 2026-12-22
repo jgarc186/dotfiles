@@ -137,7 +137,12 @@ Singleton {
     }
 
     component BarSizes: QtObject {
-        readonly property int innerWidth: 40
+        // The pills. Their icons are 20px and the focused workspace's dot is
+        // this less 8, and the clock's rule is 32 wide, so there is no going
+        // much below this without shrinking those too.
+        readonly property int innerWidth: 34
+        // Either side of the pills
+        readonly property int margin: 4
     }
 
     // Alphas for the glass look; whether it is on is Colours.glass

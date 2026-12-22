@@ -22,9 +22,9 @@ ShellRoot {
 
             required property ShellScreen modelData
 
-            // The bar's full width, including the padding that doubles as the
+            // The bar's full width, including the margins that double as the
             // frame's left edge. Shared so the exclusion zone matches exactly.
-            readonly property int barWidth: Appearance.sizes.bar.innerWidth + Math.max(Appearance.padding.small, Config.border.thickness) * 2
+            readonly property int barWidth: Appearance.sizes.bar.innerWidth + Appearance.sizes.bar.margin * 2
 
             Exclusions {
                 screen: scope.modelData
