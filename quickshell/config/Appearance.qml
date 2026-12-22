@@ -142,14 +142,17 @@ Singleton {
 
     // Alphas for the glass look; whether it is on is Colours.glass
     component Transparency: QtObject {
-        // The frame and bar. At 0.65 icons on the bare frame fell under 3:1
-        // contrast over dark wallpapers.
-        readonly property real base: 0.75
-        // Containers, which sit on an already translucent surface
-        readonly property real layers: 0.4
+        // The frame and bar. Low enough that icons sitting directly on it need
+        // the palette's darkest roles in glass (OsIcon, ThemeToggle, Power) to
+        // stay above 3:1 contrast over dark wallpapers; below 0.45 even those
+        // fall under it.
+        readonly property real base: 0.45
+        // Containers, which sit on an already translucent surface. The bar's
+        // pills hold accent-coloured icons, which 0.4 is too thin for.
+        readonly property real layers: 0.5
         // Popouts, which sit on whatever window is under them
-        readonly property real popout: 0.9
+        readonly property real popout: 0.8
         // The white line along the frame's inner edge
-        readonly property real edge: 0.6
+        readonly property real edge: 0.9
     }
 }

@@ -16,7 +16,7 @@ Item {
         implicitWidth: implicitHeight
         implicitHeight: icon.implicitHeight + Appearance.padding.small
         radius: Appearance.rounding.full
-        color: Colours.palette.m3error
+        color: Colours.glass ? Colours.palette.m3onErrorContainer : Colours.palette.m3error
 
         onClicked: ShellState.session = !ShellState.session
     }
@@ -27,7 +27,7 @@ Item {
         anchors.centerIn: parent
 
         text: "power_settings_new"
-        color: Colours.palette.m3error
+        color: Colours.glass ? Colours.palette.m3onErrorContainer : Colours.palette.m3error
         weight: Font.Bold
         fill: ShellState.session ? 1 : 0
     }

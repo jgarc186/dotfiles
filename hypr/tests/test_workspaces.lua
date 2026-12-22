@@ -43,5 +43,5 @@ assert_util.equal(layer_rules[1].args, {
     name = "blur-quickshell-shell",
     match = { namespace = "^quickshell-jose:shell$" },
     blur = true,
-    ignore_alpha = 0.5,
+    ignore_alpha = 0.3,
 }, "blur-quickshell-shell rule mismatch")

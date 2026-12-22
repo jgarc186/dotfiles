@@ -41,7 +41,7 @@ Item {
         anchors.fill: icon
         source: icon
         colorization: 1
-        colorizationColor: Colours.palette.m3tertiary
+        colorizationColor: Colours.glass ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3tertiary
         visible: icon.status === Image.Ready
 
         Behavior on colorizationColor {
@@ -55,7 +55,7 @@ Item {
         visible: icon.status !== Image.Ready
         text: "linux"
         size: Appearance.font.size.iconMedium
-        color: Colours.palette.m3tertiary
+        color: Colours.glass ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3tertiary
         fill: 1
     }
 }

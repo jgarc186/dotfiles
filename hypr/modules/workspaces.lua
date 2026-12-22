@@ -38,7 +38,7 @@ hl.window_rule({
 -- Blur behind the quickshell bar and frame, for its translucent glass mode.
 -- That layer spans the whole screen so it can draw the frame, and its middle is
 -- fully transparent: without ignore_alpha the blur would cover the entire
--- desktop. 0.5 sits below the glass frame's 0.75 alpha and above antialiased
+-- desktop. 0.3 sits below the glass frame's 0.45 alpha and above antialiased
 -- edges. The anchored namespace keeps the border-exclusion layers out.
 -- xray is deliberately unset: it would blur only the wallpaper, which is
 -- cheaper, but popouts would then show wallpaper instead of the windows behind
@@ -48,5 +48,5 @@ hl.layer_rule({
     match = { namespace = "^quickshell-jose:shell$" },
 
     blur = true,
-    ignore_alpha = 0.5,
+    ignore_alpha = 0.3,
 })

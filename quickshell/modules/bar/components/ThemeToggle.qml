@@ -28,7 +28,7 @@ Item {
         implicitWidth: implicitHeight
         implicitHeight: icon.implicitHeight + Appearance.padding.small
         radius: Appearance.rounding.full
-        color: Colours.palette.m3secondary
+        color: Colours.glass ? Colours.palette.m3onSurface : Colours.palette.m3secondary
 
         // matugen rewrites every template on the way through, so a second run
         // started over the first interleaves their writes
@@ -46,7 +46,7 @@ Item {
 
         animate: true
         text: Theme.glass ? "water_drop" : Theme.light ? "light_mode" : "dark_mode"
-        color: Colours.palette.m3secondary
+        color: Colours.glass ? Colours.palette.m3onSurface : Colours.palette.m3secondary
         fill: Theme.busy ? 1 : 0
 
         // The regenerated palette lands a beat after the click, so without this
