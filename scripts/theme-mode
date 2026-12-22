@@ -20,7 +20,7 @@
 #        theme-mode apply <light|dark>  layers 2 and 3 only, no matugen run
 #        theme-mode index               print the stored source-colour index
 #        theme-mode glass <on|off|status>
-#                                       translucent bar on top of light mode;
+#                                       translucent bar and tinted kitty on light mode;
 #                                       'on' switches to light if needed, and
 #                                       any switch to dark turns it off
 #
@@ -38,6 +38,8 @@ COLORS="${HOME}/.config/hypr/colors.conf"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme-mode"
 INDEX_FILE="$STATE_DIR/source-index"
 GLASS_FILE="$STATE_DIR/glass"
+# Included by kitty.conf, which has no conditionals to read the flag with
+KITTY_GLASS="$STATE_DIR/kitty.conf"
 
 # When an image yields several candidate source colours, matugen asks which to
 # use - and aborts outright ("IO error: not a terminal") rather than guessing if
@@ -79,6 +81,13 @@ stored_glass() {
 store_glass() {
     mkdir -p "$STATE_DIR"
     echo "$1" >"$GLASS_FILE"
+
+    if [[ $1 == on ]]; then
+        echo "include $HOME/.config/kitty/themes/MatugenGlass.conf" >"$KITTY_GLASS"
+    else
+        : >"$KITTY_GLASS"
+    fi
+    pkill -USR1 -x kitty || true
 }
 
 die() {

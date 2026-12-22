@@ -32,6 +32,13 @@ input_path = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/themes/Matugen.conf'
 post_hook = 'kitty +kitten themes --reload-in=all Matugen || true'
 
+# Only loaded while glass mode is on (see theme-mode). Its own hook, so kitty
+# reads it whichever of the two templates is written last.
+[templates.kitty_glass]
+input_path = '~/.config/matugen/templates/kitty-glass.conf'
+output_path = '~/.config/kitty/themes/MatugenGlass.conf'
+post_hook = 'pkill -USR1 -x kitty || true'
+
 [templates.tmux]
 input_path = '~/.config/matugen/templates/tmux-colors.conf'
 output_path = '~/.config/tmux/colors.conf'

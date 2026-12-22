@@ -80,6 +80,7 @@ This reads `matugen/config.toml` and writes generated color files to:
 - `rofi/colors.rasi` — Rofi colors
 - `ghostty/themes/Matugen` — Ghostty theme (sends `SIGUSR2` to reload live)
 - `kitty/themes/Matugen.conf` — Kitty theme (reloads via kitten)
+- `kitty/themes/MatugenGlass.conf` — what kitty lays over it in glass mode
 - `nvim/colors/matugen.vim` — Neovim colorscheme; nvim reads the mode from it
   and otherwise uses catppuccin (see Neovim Colours below)
 - `tmux/colors.conf` — the desktop's light/dark mode as `@theme_mode`; tmux
@@ -695,7 +696,8 @@ unless it is guarded by `busy`.
 The bar button cycles dark → light → glass. **Glass is a flag over light mode,
 not a third palette**: everything outside the shell only knows light and dark,
 so `theme-mode status` still prints just those, and light ↔ glass needs no
-matugen run. Terminals, rofi and the rest look the same as in light.
+matugen run. Outside the shell only kitty changes; ghostty, rofi and the rest
+look the same as in light.
 
 - `theme-mode glass on|off|status` owns the flag, stored in
   `${XDG_STATE_HOME:-~/.local/state}/theme-mode/glass`. `glass on` from dark
@@ -721,6 +723,15 @@ matugen run. Terminals, rofi and the rest look the same as in light.
 - **The frame and the notification drawer's background are one flattened item**
   in `ShellWindow`. They overlap on purpose, so both paint opaque and the layer
   is faded as a whole; giving either its own alpha brings back a darker seam.
+- **kitty is tinted by an overlay**, `kitty/themes/MatugenGlass.conf`, rendered
+  by every matugen run but only loaded in glass. kitty's config has no
+  conditionals, so `store_glass` writes `kitty.conf` next to the flag, either
+  empty or an `include` of the overlay, and `kitty/kitty.conf` includes that
+  after the theme. Its background is `primary_container`, lighter than the
+  frame's accent: on that one coloured text falls to about 3:1, and nvim and
+  tmux draw catppuccin latte straight onto it. `background_opacity` can't move
+  with the mode, since kitty ignores it on a reload unless
+  `dynamic_background_opacity` was on when it started.
 - The blur is Hyprland's, from the `blur-quickshell-shell` layer rule in
   `hypr/modules/workspaces.lua`. The shell's layer spans the screen, so
   `ignore_alpha` is what keeps the blur off the desktop in the middle; it has to
