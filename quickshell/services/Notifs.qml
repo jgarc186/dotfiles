@@ -147,7 +147,7 @@ Singleton {
             notification,
             notifId: notification.id,
             time
-        });
+        }) as Notif;
         list = [notif, ...list];
 
         if (pop)
@@ -202,7 +202,7 @@ Singleton {
     // give a theme icon name, an absolute path or a file:// URL, and plenty
     // give nothing but a desktop entry.
     function iconSource(icon: string, entry: string): string {
-        const name = icon || (entry ? DesktopEntries.byId(entry)?.icon ?? "" : "");
+        const name = String(icon || (entry ? DesktopEntries.byId(entry)?.icon ?? "" : ""));
         if (!name)
             return "";
         if (name.includes("://"))
@@ -247,7 +247,7 @@ Singleton {
         // a picture, and the icon provider answers a missing one with a
         // magenta checkerboard that still loads - so it is moved to the icon
         // slot, where a name that doesn't resolve comes back empty.
-        readonly property string themedImage: (notification?.image ?? "").startsWith("image://icon/") ? notification.image.slice(13) : ""
+        readonly property string themedImage: String(notification?.image ?? "").startsWith("image://icon/") ? notification.image.slice(13) : ""
         property string image: themedImage ? "" : notification?.image ?? ""
         property string icon: root.iconSource(notification?.appIcon || themedImage, notification?.desktopEntry ?? "")
         property bool critical: notification?.urgency === NotificationUrgency.Critical
