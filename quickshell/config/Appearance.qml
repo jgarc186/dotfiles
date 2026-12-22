@@ -144,11 +144,14 @@ Singleton {
     component Transparency: QtObject {
         // The frame and bar. Low enough that icons sitting directly on it need
         // the palette's darkest roles in glass (OsIcon, ThemeToggle, Power) to
-        // stay above 3:1 contrast over dark wallpapers; below 0.45 even those
+        // stay above 3:1 contrast over dark wallpapers; below 0.55 even those
         // fall under it.
-        readonly property real base: 0.45
+        readonly property real base: 0.55
+        // How far containers and popouts lean from their surface colour to the
+        // wallpaper's accent. The frame is all accent, see Colours.sheet.
+        readonly property real tint: 0.7
         // Containers, which sit on an already translucent surface. The bar's
-        // pills hold accent-coloured icons, which 0.4 is too thin for.
+        // pills hold the focused workspace's accent dot, which 0.4 is too thin for.
         readonly property real layers: 0.5
         // Popouts, which sit on whatever window is under them
         readonly property real popout: 0.8

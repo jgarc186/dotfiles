@@ -24,7 +24,7 @@ Shape {
     property real borderTop: Config.border.thickness
     property real borderBottom: Config.border.thickness
     property real rounding: Config.border.rounding
-    property color color: Colours.palette.m3surface
+    property color color: Colours.sheet
     // A 1px line just inside the hole's edge; transparent for none
     property color edgeColor: "transparent"
 

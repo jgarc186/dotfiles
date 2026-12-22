@@ -705,13 +705,19 @@ matugen run. Terminals, rofi and the rest look the same as in light.
 - `Colours.glass` is that flag **and** `currentLight`. It is read with a
   blocking `FileView`, since every matugen run reloads the config and a late
   read would flash the frame opaque.
-- The alphas are in `Appearance.transparency`. `base` (the frame) is 0.45,
-  which only stays above 3:1 contrast over dark wallpapers because icons sitting
-  directly on it (`OsIcon`, `ThemeToggle`, `Power`) switch to the palette's
-  darkest roles in glass. A new icon outside a pill needs the same. A popout's
+- The alphas are in `Appearance.transparency`. `base` (the frame) is 0.55,
+  which only stays above 3:1 contrast over dark wallpapers because the bar's
+  icons and clock switch to the palette's darkest roles in glass. A new one
+  needs the same. A popout's
   root uses `tPalette.m3popout` (0.8), not
   `m3surfaceContainer`: that is 0.5 in glass, meant for containers on an already
   translucent surface, and unreadable directly over a window.
+- **Glass is tinted from the wallpaper, not from the light surface**, which is
+  all but white and turned to grey milk over a dark wallpaper. The frame and
+  drawer use `Colours.sheet` (`m3primaryFixedDim` in glass, `m3surface`
+  otherwise); containers and popouts lean towards `m3primaryContainer` by
+  `Appearance.transparency.tint`. The accent is darker than the surface was, so
+  lowering `base` costs contrast faster than it used to.
 - **The frame and the notification drawer's background are one flattened item**
   in `ShellWindow`. They overlap on purpose, so both paint opaque and the layer
   is faded as a whole; giving either its own alpha brings back a darker seam.

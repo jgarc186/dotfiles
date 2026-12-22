@@ -51,6 +51,11 @@ Singleton {
     // wallpaper preview must not change what the shell is.
     readonly property bool glass: glassWanted && currentLight
 
+    // What the frame and the notification drawer are painted in. A light
+    // surface is all but white, which over a dark wallpaper turns to grey milk,
+    // so glass takes the wallpaper's own accent instead.
+    readonly property color sheet: glass ? palette.m3primaryFixedDim : palette.m3surface
+
     // The bright line along the frame's inner edge
     readonly property color glassEdge: glass ? Qt.rgba(1, 1, 1, Appearance.transparency.edge) : "transparent"
 
@@ -169,7 +174,12 @@ Singleton {
     function layer(c: color, depth: int): color {
         if (!glass)
             return c;
-        return depth === 0 ? Qt.alpha(c, Appearance.transparency.base) : alterColour(c, Appearance.transparency.layers, depth);
+        return depth === 0 ? Qt.alpha(sheet, Appearance.transparency.base) : alterColour(tinted(c), Appearance.transparency.layers, depth);
+    }
+
+    // Leans a surface towards the wallpaper's accent, for glass
+    function tinted(c: color): color {
+        return Qt.tint(c, Qt.alpha(palette.m3primaryContainer, Appearance.transparency.tint));
     }
 
     // Resolves a colour written in the config: either a literal "#rrggbb", or
@@ -199,6 +209,6 @@ Singleton {
         readonly property color m3surfaceContainerHighest: root.layer(root.palette.m3surfaceContainerHighest, 3)
         // The popouts sit directly over other windows, where a layer's alpha
         // would leave them unreadable
-        readonly property color m3popout: root.glass ? Qt.alpha(root.palette.m3surfaceContainer, Appearance.transparency.popout) : root.palette.m3surfaceContainer
+        readonly property color m3popout: root.glass ? Qt.alpha(root.tinted(root.palette.m3surfaceContainer), Appearance.transparency.popout) : root.palette.m3surfaceContainer
     }
 }

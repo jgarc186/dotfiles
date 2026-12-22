@@ -13,7 +13,7 @@ import qs.utils
 StyledRect {
     id: root
 
-    readonly property color colour: Colours.palette.m3secondary
+    readonly property color colour: Colours.glass ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3secondary
 
     implicitWidth: Appearance.sizes.bar.innerWidth
     implicitHeight: column.implicitHeight + Appearance.padding.medium * 2
@@ -258,7 +258,7 @@ StyledRect {
             id: batt
 
             readonly property string tooltip: Batt.summary
-            readonly property color colour: Batt.low ? Colours.palette.m3error : root.colour
+            readonly property color colour: Batt.low ? (Colours.glass ? Colours.palette.m3onErrorContainer : Colours.palette.m3error) : root.colour
 
             visible: Batt.available
             implicitWidth: battIcon.implicitWidth

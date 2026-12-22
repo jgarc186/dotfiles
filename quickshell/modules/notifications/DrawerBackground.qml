@@ -37,7 +37,7 @@ Shape {
     antialiasing: true
 
     ShapePath {
-        fillColor: Colours.palette.m3surface
+        fillColor: Colours.sheet
         strokeWidth: 0
         strokeColor: "transparent"
 

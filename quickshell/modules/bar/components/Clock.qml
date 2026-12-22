@@ -11,7 +11,7 @@ import qs.services
 StyledRect {
     id: root
 
-    readonly property color colour: Colours.palette.m3tertiary
+    readonly property color colour: Colours.glass ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3tertiary
     readonly property int padding: Config.bar.clock.background ? Appearance.padding.medium : Appearance.padding.extraSmall
 
     implicitWidth: Appearance.sizes.bar.innerWidth
